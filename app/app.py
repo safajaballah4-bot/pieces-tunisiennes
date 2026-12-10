@@ -58,4 +58,4 @@ if file is not None:
     st.subheader("Counts")
     st.table(rows)
     st.metric("Number of coins", result["n_coins"])
-    st.metric("Total", format_tnd(result["total_millimes"]))
+    st.metric("Total (TND)", format_tnd(result["total_millimes"]))
