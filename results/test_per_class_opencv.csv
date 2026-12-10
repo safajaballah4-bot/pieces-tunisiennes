@@ -1,0 +1,10 @@
+class,value_millimes,gt_instances,found_iou05,op_TP,op_FP,op_FN,op_precision,op_recall,op_F1
+10_millimes,10,4,0,0,6,4,0.0,0.0,0.0
+20_millimes,20,4,1,0,6,4,0.0,0.0,0.0
+50_millimes,50,4,2,0,1,4,0.0,0.0,0.0
+100_millimes,100,4,4,0,0,4,0.0,0.0,0.0
+200_millimes,200,4,0,0,0,4,0.0,0.0,0.0
+500_millimes,500,5,2,1,9,4,0.1,0.2,0.1333
+1_dinar,1000,5,1,0,0,5,0.0,0.0,0.0
+2_dinars,2000,4,2,0,6,4,0.0,0.0,0.0
+5_dinars,5000,1,0,0,0,1,0.0,0.0,0.0

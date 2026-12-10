@@ -1,0 +1,8 @@
+model,split,image,gt_coins,pred_coins,count_abs_error,exact_count,gt_total_millimes,pred_total_millimes,total_abs_error_millimes,exact_total,found_iou05,correct_class,false_boxes,inference_ms
+opencv_baseline,valid,IMG20261203202048,9,6,3,0,3380,2020,1360,0,5,2,1,83.43
+opencv_baseline,valid,IMG20261203202057,9,7,2,0,4380,3010,1370,0,6,2,1,79.22
+opencv_baseline,valid,IMG20261203202131,9,9,0,1,4380,2060,2320,0,7,1,2,96.71
+opencv_baseline,valid,IMG20261203202132,9,9,0,1,4380,2560,1820,0,7,3,2,100.82
+opencv_baseline,valid,IMG20261203202134,9,9,0,1,4380,2070,2310,0,9,3,0,96.39
+opencv_baseline,valid,IMG20261203202138,9,9,0,1,4380,2060,2320,0,8,2,1,103.41
+opencv_baseline,valid,IMG20261203202141,9,8,1,0,4380,2050,2330,0,7,2,1,87.14

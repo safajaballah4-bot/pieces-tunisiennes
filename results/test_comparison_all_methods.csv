@@ -1,0 +1,4 @@
+model,model_size_mb,test_images,gt_coins,val_precision,val_recall,val_F1,mAP50,mAP50_95,op_conf,op_agnostic_nms,op_iou_match,op_found_coins,op_correct_class,op_class_accuracy_on_gt,op_class_accuracy_on_found,op_false_boxes,op_micro_precision,op_micro_recall,op_micro_F1,op_macro_precision,op_macro_recall,op_macro_F1,count_MAE,exact_count_images,exact_count_pct,financial_MAE_millimes,exact_total_images,exact_total_pct,mean_inference_ms
+opencv_baseline,0.0,5,35,,,,,,,,0.5,12,1,0.0286,0.0833,17,0.0345,0.0286,0.0312,0.0111,0.0222,0.0148,2.4,0,0.0,3158.0,0,0.0,140.05
+yolo11n_v1,5.6,5,35,0.1744,0.4057,0.2235,0.2931,0.1114,0.05,True,0.5,27,6,0.1714,0.2222,13,0.15,0.1714,0.16,0.0701,0.2333,0.1005,1.0,2,40.0,5876.0,0,0.0,214.92
+yolo11n_v2,5.61,5,35,0.2872,0.5109,0.3304,0.5085,0.2529,0.05,True,0.5,28,12,0.3429,0.4286,9,0.3243,0.3429,0.3333,0.2546,0.4,0.2994,1.2,2,40.0,4696.0,0,0.0,200.57

@@ -1,0 +1,6 @@
+model,split,image,gt_coins,pred_coins,count_abs_error,exact_count,gt_total_millimes,pred_total_millimes,total_abs_error_millimes,exact_total,found_iou05,correct_class,false_boxes,inference_ms
+opencv_baseline,test,IMG20261203230202,8,6,2,0,3880,1540,2340,0,2,1,4,78.82
+opencv_baseline,test,IMG20261203230216,8,6,2,0,3880,1580,2300,0,3,0,3,72.8
+opencv_baseline,test,IMG20261203230226,8,5,3,0,3880,1050,2830,0,2,0,3,64.59
+opencv_baseline,test,IMG20261203230234,8,6,2,0,3880,1060,2820,0,3,0,3,67.17
+opencv_baseline,test,Tunisia,3,6,3,0,6500,12000,5500,0,2,0,4,416.87

@@ -1,0 +1,11 @@
+,10_millimes,20_millimes,50_millimes,100_millimes,200_millimes,500_millimes,1_dinar,2_dinars,5_dinars,background
+10_millimes,0,0,0,0,0,0,0,0,0,4
+20_millimes,1,0,0,0,0,0,0,0,0,3
+50_millimes,1,1,0,0,0,0,0,0,0,2
+100_millimes,0,4,0,0,0,0,0,0,0,0
+200_millimes,0,0,0,0,0,0,0,0,0,4
+500_millimes,0,0,0,0,0,1,0,1,0,3
+1_dinar,0,0,0,0,0,0,0,1,0,4
+2_dinars,0,0,0,0,0,2,0,0,0,2
+5_dinars,0,0,0,0,0,0,0,0,0,1
+background,4,1,1,0,0,7,0,4,0,0
