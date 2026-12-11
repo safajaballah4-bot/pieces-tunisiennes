@@ -1,4 +1,4 @@
-"""Bank-grade Streamlit interface for Tunisian Coins Detection, Recognition & Counting."""
+"""Luxury Fintech / Bank-Grade Streamlit interface for Tunisian Coins & Money Counting."""
 
 import sys
 import time
@@ -39,12 +39,25 @@ SHORT_LABELS = {
     "5_dinars": "5 DT",
     "2_dinars": "2 DT",
     "1_dinar": "1 DT",
-    "500_millimes": "500m",
-    "200_millimes": "200m",
-    "100_millimes": "100m",
-    "50_millimes": "50m",
-    "20_millimes": "20m",
-    "10_millimes": "10m",
+    "500_millimes": "500",
+    "200_millimes": "200",
+    "100_millimes": "100",
+    "50_millimes": "50",
+    "20_millimes": "20",
+    "10_millimes": "10",
+}
+
+# Coin metal style & relative visual size (mm from Cnumis reference)
+COIN_VISUALS = {
+    "5_dinars":     {"metal": "bimetallic", "px": 46, "unit": "5 DT"},
+    "2_dinars":     {"metal": "silver",     "px": 46, "unit": "2 DT"},
+    "1_dinar":      {"metal": "silver",     "px": 43, "unit": "1 DT"},
+    "500_millimes": {"metal": "silver",     "px": 38, "unit": "500m"},
+    "200_millimes": {"metal": "gold",       "px": 46, "unit": "200m"},
+    "100_millimes": {"metal": "gold",       "px": 42, "unit": "100m"},
+    "50_millimes":  {"metal": "gold",       "px": 39, "unit": "50m"},
+    "20_millimes":  {"metal": "gold",       "px": 36, "unit": "20m"},
+    "10_millimes":  {"metal": "gold",       "px": 32, "unit": "10m"},
 }
 
 CLASS_COLORS_BGR = {
@@ -61,8 +74,8 @@ CLASS_COLORS_BGR = {
 
 
 st.set_page_config(
-    page_title="TND CashVision · Bank Coin Terminal",
-    page_icon="🏦",
+    page_title="TND CashVision · Bank Coin Vault",
+    page_icon="🪙",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -71,82 +84,140 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color: #f4f6fa;
+        background: radial-gradient(circle at top right, #eef2f9 0%, #f5f7fb 55%, #f2eee4 100%);
     }
-    .bank-topbar {
-        background: linear-gradient(120deg, #0b1f3a 0%, #143258 70%, #1c4170 100%);
-        border-radius: 14px;
-        padding: 1.35rem 1.75rem;
-        border-bottom: 4px solid #c59b27;
+    .vault-banner {
+        background:
+            repeating-linear-gradient(
+                135deg,
+                rgba(212, 164, 48, 0.05) 0px,
+                rgba(212, 164, 48, 0.05) 10px,
+                transparent 10px,
+                transparent 22px
+            ),
+            linear-gradient(125deg, #09172e 0%, #12294d 60%, #183766 100%);
+        border-radius: 18px;
+        padding: 1.45rem 1.9rem;
+        border: 1px solid rgba(218, 173, 58, 0.45);
+        border-bottom: 4px solid #d4a024;
         color: #ffffff;
-        margin-bottom: 1.15rem;
+        margin-bottom: 1.25rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.75rem;
-        box-shadow: 0 6px 20px rgba(11, 31, 58, 0.14);
+        gap: 1rem;
+        box-shadow: 0 12px 30px rgba(9, 23, 46, 0.18);
     }
-    .bank-brand {
-        font-size: 1.55rem;
+    .vault-left {
+        flex: 1 1 420px;
+    }
+    .vault-kicker {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #f3c85c;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        margin-bottom: 0.25rem;
+    }
+    .vault-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
         margin: 0;
         color: #ffffff;
     }
-    .bank-subtitle {
-        font-size: 0.90rem;
-        color: #cbd8ea;
-        margin: 0.25rem 0 0 0;
+    .vault-sub {
+        font-size: 0.92rem;
+        color: #cedbeb;
+        margin: 0.3rem 0 0.75rem 0;
     }
-    .bank-pills {
+    .vault-pills {
         display: flex;
         gap: 0.5rem;
         flex-wrap: wrap;
     }
-    .bank-pill {
-        background: rgba(255, 255, 255, 0.10);
-        border: 1px solid rgba(197, 155, 39, 0.55);
-        color: #f7e3a1;
+    .vault-pill {
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(243, 200, 92, 0.5);
+        color: #fae3a2;
         border-radius: 999px;
-        padding: 0.30rem 0.80rem;
-        font-size: 0.78rem;
+        padding: 0.26rem 0.78rem;
+        font-size: 0.76rem;
         font-weight: 600;
     }
-    .kpi-primary {
-        background: linear-gradient(135deg, #0b1f3a 0%, #173763 100%);
-        border: 1px solid #c59b27;
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
+    .coin-showcase {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+    /* Realistic 3D CSS Coins */
+    .coin-disc {
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        box-shadow:
+            inset 0 2px 3px rgba(255, 255, 255, 0.72),
+            inset 0 -3px 5px rgba(0, 0, 0, 0.28),
+            0 4px 10px rgba(0, 0, 0, 0.22);
+        flex-shrink: 0;
+        user-select: none;
+    }
+    .coin-gold {
+        background: radial-gradient(circle at 32% 28%, #fff1a8 0%, #e6b438 45%, #b57c12 100%);
+        border: 2.5px solid #966308;
+        color: #4d3000;
+    }
+    .coin-silver {
+        background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d4dce6 52%, #8e9bad 100%);
+        border: 2.5px solid #6b788b;
+        color: #1e293b;
+    }
+    .coin-bimetallic {
+        background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d5dde7 46%, #94a3b8 56%, #e7b53b 62%, #b57c12 100%);
+        border: 2.5px solid #966308;
+        color: #1e293b;
+    }
+    .kpi-vault {
+        background:
+            radial-gradient(circle at top right, rgba(212, 160, 36, 0.22), transparent 55%),
+            linear-gradient(135deg, #0b1f3a 0%, #15345e 100%);
+        border: 1.5px solid #d4a024;
+        border-radius: 14px;
+        padding: 1.05rem 1.25rem;
         color: #ffffff;
-        box-shadow: 0 4px 12px rgba(11, 31, 58, 0.14);
+        box-shadow: 0 8px 20px rgba(11, 31, 58, 0.18);
     }
     .kpi-card {
-        background: #ffffff;
-        border: 1px solid #dde3ec;
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
-        box-shadow: 0 2px 6px rgba(11, 31, 58, 0.04);
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid #dce3ee;
+        border-top: 3px solid #15345e;
+        border-radius: 14px;
+        padding: 1.0rem 1.2rem;
+        box-shadow: 0 4px 12px rgba(11, 31, 58, 0.05);
     }
     .kpi-lbl {
-        font-size: 0.75rem;
-        font-weight: 600;
+        font-size: 0.74rem;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
         color: #64748b;
         margin-bottom: 0.25rem;
     }
-    .kpi-primary .kpi-lbl {
-        color: #eccb68;
+    .kpi-vault .kpi-lbl {
+        color: #f4cd68;
     }
     .kpi-val {
-        font-size: 1.75rem;
-        font-weight: 700;
+        font-size: 1.80rem;
+        font-weight: 800;
         font-variant-numeric: tabular-nums;
         color: #0b1f3a;
         line-height: 1.15;
     }
-    .kpi-primary .kpi-val {
+    .kpi-vault .kpi-val {
         color: #ffffff;
     }
     .kpi-sub {
@@ -154,69 +225,99 @@ st.markdown(
         color: #64748b;
         margin-top: 0.25rem;
     }
-    .kpi-primary .kpi-sub {
-        color: #cbd8ea;
+    .kpi-vault .kpi-sub {
+        color: #d6e2f0;
     }
-    .drawer-tile {
-        background: #ffffff;
+    .drawer-card {
+        background: rgba(255, 255, 255, 0.80);
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 0.55rem 0.65rem;
+        border-radius: 14px;
+        padding: 0.65rem 0.45rem;
         text-align: center;
+        opacity: 0.68;
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
     }
-    .drawer-tile-active {
-        background: #fffdf5;
-        border: 1.5px solid #c59b27;
-        border-radius: 10px;
-        padding: 0.55rem 0.65rem;
+    .drawer-card-active {
+        background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+        border: 1.5px solid #d4a024;
+        border-radius: 14px;
+        padding: 0.65rem 0.45rem;
         text-align: center;
-        box-shadow: 0 2px 6px rgba(197, 155, 39, 0.14);
-    }
-    .drawer-denom {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #0b1f3a;
+        box-shadow: 0 6px 14px rgba(212, 160, 36, 0.16);
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
     }
     .drawer-qty {
-        font-size: 1.25rem;
-        font-weight: 700;
+        font-size: 1.15rem;
+        font-weight: 800;
         font-variant-numeric: tabular-nums;
         color: #0b1f3a;
-        margin: 0.1rem 0;
     }
     .drawer-sub {
         font-size: 0.72rem;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
-        color: #64748b;
+        color: #8a610c;
+    }
+    .drawer-card .drawer-sub {
+        color: #94a3b8;
     }
     .reconcile-ok {
         background: #ecfdf5;
-        border-left: 5px solid #10b981;
-        padding: 0.85rem 1rem;
-        border-radius: 8px;
+        border: 1px solid #6ee7b7;
+        border-left: 6px solid #10b981;
+        padding: 0.9rem 1.1rem;
+        border-radius: 10px;
         color: #065f46;
         font-weight: 600;
     }
     .reconcile-diff {
         background: #fffbeb;
-        border-left: 5px solid #d97706;
-        padding: 0.85rem 1rem;
-        border-radius: 8px;
+        border: 1px solid #fcd34d;
+        border-left: 6px solid #d97706;
+        padding: 0.9rem 1.1rem;
+        border-radius: 10px;
         color: #92400e;
         font-weight: 600;
     }
     .step-card {
         background: #ffffff;
-        border: 1px solid #dde3ec;
-        border-top: 4px solid #0b1f3a;
-        border-radius: 12px;
-        padding: 1.1rem 1.2rem;
+        border: 1px solid #dce3ee;
+        border-top: 4px solid #d4a024;
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        box-shadow: 0 4px 12px rgba(11, 31, 58, 0.05);
         height: 100%;
+    }
+    .catalog-strip {
+        background: #ffffff;
+        border: 1px solid #dce3ee;
+        border-radius: 14px;
+        padding: 0.95rem 1.2rem;
+        margin-top: 1rem;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def coin_disc_html(denom: str, size_px: int | None = None) -> str:
+    vis = COIN_VISUALS[denom]
+    px = size_px or vis["px"]
+    font_px = max(9, int(round(px * 0.28)))
+    label = SHORT_LABELS[denom]
+    return (
+        f'<div class="coin-disc coin-{vis["metal"]}" '
+        f'style="width:{px}px;height:{px}px;font-size:{font_px}px;">{label}</div>'
+    )
 
 
 @st.cache_resource
@@ -267,7 +368,7 @@ def draw_clean_annotations(
 
         cv2.rectangle(vis, (x1, y1), (x2, y2), color, thickness)
 
-        short = SHORT_LABELS.get(label, label)
+        short = COIN_VISUALS.get(label, {}).get("unit", label)
         tag = f"#{idx} {short} {conf:.0%}" if show_conf else f"#{idx} {short}"
         (tw, th), baseline = cv2.getTextSize(tag, font, font_scale, 1)
 
@@ -314,20 +415,27 @@ def build_receipt_csv(result: dict, engine_name: str, filename: str) -> bytes:
     return pd.DataFrame(rows).to_csv(index=False).encode("utf-8")
 
 
-# --- Header ---
+# --- Luxury Vault Header with 3D Metallic Tunisian Coins ---
 st.markdown(
-    """
-    <div class="bank-topbar">
-        <div>
-            <div class="bank-brand">🏦 TND CashVision · Bank Coin Verification Terminal</div>
-            <p class="bank-subtitle">
-                Automated Tunisian Coin Localization, Denomination Sorting & Integer-Millime Cash-Desk Audit
+    f"""
+    <div class="vault-banner">
+        <div class="vault-left">
+            <div class="vault-kicker">Central Bank Currency · Automated Cash-Desk AI</div>
+            <div class="vault-title">TND CashVision · Coin Detection & Treasury Counter</div>
+            <p class="vault-sub">
+                Instant Tunisian coin localization, denomination sorting, and exact integer-millime accounting.
             </p>
+            <div class="vault-pills">
+                <span class="vault-pill">🪙 9 Denominations (10m – 5 DT)</span>
+                <span class="vault-pill">🧠 YOLO11n v2 · 5.61 MB</span>
+                <span class="vault-pill">💰 1 TND = 1000 Millimes</span>
+            </div>
         </div>
-        <div class="bank-pills">
-            <span class="bank-pill">YOLO11n v2 · 5.61 MB</span>
-            <span class="bank-pill">Currency: TND (1000 millimes)</span>
-            <span class="bank-pill">Prototype · Human Verification Recommended</span>
+        <div class="coin-showcase">
+            {coin_disc_html("5_dinars", 64)}
+            {coin_disc_html("2_dinars", 56)}
+            {coin_disc_html("200_millimes", 50)}
+            {coin_disc_html("100_millimes", 44)}
         </div>
     </div>
     """,
@@ -336,7 +444,7 @@ st.markdown(
 
 # --- Sidebar ---
 with st.sidebar:
-    st.header("⚙️ Teller Terminal Controls")
+    st.header("🏦 Teller Desk Controls")
     engine = st.radio(
         "Recognition Engine",
         ["YOLO11n v2 (Main Model)", "Classical OpenCV (Baseline)"],
@@ -360,51 +468,66 @@ with st.sidebar:
         st.caption("OpenCV uses train-calibrated HoughCircles + HSV + diameter rules.")
 
     st.divider()
-    st.subheader("🧾 Teller Reconciliation")
+    st.subheader("🧾 Deposit Slip Check")
     declared_tnd = st.number_input(
         "Client declared amount (TND)",
         min_value=0.000,
         value=0.000,
         step=0.010,
         format="%.3f",
-        help="Optional: enter the client's slip amount to check cash-desk variance.",
+        help="Optional: compare counted coins against the customer's deposit slip.",
     )
 
     st.divider()
     st.subheader("🛡️ Governance & Limits")
     st.warning(
-        "Research prototype trained on **27 images** (9 classes). "
-        "Detects coin positions reliably, but visually similar coins "
-        "(e.g. 50/100/200m or 500m/1DT/2DT) require teller confirmation."
+        "Prototype trained on **27 images** (9 classes). "
+        "Coin detection is strong, while look-alike coins "
+        "(e.g. 50/100/200m or 500m/1DT/2DT) need human confirmation."
     )
     st.caption("Out of scope: 1, 2, 5 millimes coins, banknotes, video.")
 
 # --- Upload ---
 file = st.file_uploader(
-    "Import tray / counter coin photograph (JPG, JPEG, PNG)",
+    "Import counter / tray coin photo (JPG, JPEG, PNG)",
     type=["jpg", "jpeg", "png"],
 )
+
+ordered_denoms = list(reversed(list(COIN_VALUES.keys())))  # 5 DT down to 10m
 
 if file is None:
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown(
-            '<div class="step-card"><h4>1. Tray Capture & Upload</h4>'
-            '<p>Import a counter photograph of Tunisian coins. EXIF orientation is corrected automatically.</p></div>',
+            '<div class="step-card"><h4>🪙 1. Tray Photo Capture</h4>'
+            '<p>Drop a counter photograph of Tunisian coins. EXIF orientation is fixed automatically.</p></div>',
             unsafe_allow_html=True,
         )
     with c2:
         st.markdown(
-            '<div class="step-card"><h4>2. AI Detection & Quality Flag</h4>'
-            '<p>YOLO11n v2 (<code>imgsz=1024</code>, <code>agnostic_nms=True</code>) flags low-confidence coins (&lt;25%) for teller review.</p></div>',
+            '<div class="step-card"><h4>🔍 2. AI Coin Recognition</h4>'
+            '<p>YOLO11n v2 (<code>imgsz=1024</code>, <code>agnostic_nms=True</code>) locates each coin and flags uncertain (&lt;25%) predictions.</p></div>',
             unsafe_allow_html=True,
         )
     with c3:
         st.markdown(
-            '<div class="step-card"><h4>3. Cash-Desk Reconciliation</h4>'
-            '<p>Exact integer-millime accounting via <code>counting.py</code> with CSV audit slip export.</p></div>',
+            '<div class="step-card"><h4>💵 3. Treasury Reconciliation</h4>'
+            '<p><code>counting.py</code> computes integer millimes, reconciles declared slips, and exports a CSV audit receipt.</p></div>',
             unsafe_allow_html=True,
         )
+
+    st.markdown('<div class="catalog-strip"><b>Supported Tunisian Coin Denominations (Cnumis Reference)</b></div>', unsafe_allow_html=True)
+    st.write("")
+    cat_cols = st.columns(len(ordered_denoms))
+    for cw, denom in zip(cat_cols, ordered_denoms):
+        with cw:
+            st.markdown(
+                f'<div class="drawer-card-active" style="min-height:98px;">'
+                f'{coin_disc_html(denom)}'
+                f'<div class="drawer-sub">{COIN_VALUES[denom]} mil.</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
 else:
     img = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
     rgb = np.array(img)
@@ -421,18 +544,18 @@ else:
     low_conf_count = sum(1 for d in detections if d["confidence"] < LOW_CONF_REVIEW_THRESHOLD) if use_yolo else 0
     total_tnd_str = format_tnd(result["total_millimes"])
 
-    # --- Top Executive KPI Row ---
+    # --- Executive Money & Coin KPI Row ---
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         st.markdown(
-            f'<div class="kpi-primary"><div class="kpi-lbl">Total (TND)</div>'
+            f'<div class="kpi-vault"><div class="kpi-lbl">💰 Total (TND)</div>'
             f'<div class="kpi-val">{total_tnd_str} TND</div>'
-            f'<div class="kpi-sub">{result["total_millimes"]} millimes (integer sum)</div></div>',
+            f'<div class="kpi-sub">{result["total_millimes"]} millimes (exact integer sum)</div></div>',
             unsafe_allow_html=True,
         )
     with k2:
         st.markdown(
-            f'<div class="kpi-card"><div class="kpi-lbl">Number of coins</div>'
+            f'<div class="kpi-card"><div class="kpi-lbl">🪙 Number of coins</div>'
             f'<div class="kpi-val">{result["n_coins"]}</div>'
             f'<div class="kpi-sub">{sum(1 for v in result["counts"].values() if v > 0)} active denominations</div></div>',
             unsafe_allow_html=True,
@@ -440,16 +563,16 @@ else:
     with k3:
         review_txt = f"{low_conf_count} flagged (&lt;25%)" if use_yolo else "Rule-based"
         st.markdown(
-            f'<div class="kpi-card"><div class="kpi-lbl">Teller Review Status</div>'
+            f'<div class="kpi-card"><div class="kpi-lbl">🛡️ Teller Audit</div>'
             f'<div class="kpi-val">{review_txt}</div>'
             f'<div class="kpi-sub">Engine: {"YOLO11n v2" if use_yolo else "OpenCV"}</div></div>',
             unsafe_allow_html=True,
         )
     with k4:
         st.markdown(
-            f'<div class="kpi-card"><div class="kpi-lbl">Processing Speed</div>'
+            f'<div class="kpi-card"><div class="kpi-lbl">⚡ Processing Speed</div>'
             f'<div class="kpi-val">{infer_ms:.0f} ms</div>'
-            f'<div class="kpi-sub">CPU inference latency</div></div>',
+            f'<div class="kpi-sub">CPU inference time</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -460,47 +583,46 @@ else:
         st.write("")
         if diff_millimes == 0:
             st.markdown(
-                f'<div class="reconcile-ok">✅ DEPOSIT MATCHED — Detected {total_tnd_str} TND matches declared {format_tnd(declared_millimes)} TND (0 millimes variance).</div>',
+                f'<div class="reconcile-ok">✅ DEPOSIT VERIFIED — Counted {total_tnd_str} TND matches client slip {format_tnd(declared_millimes)} TND (0 millimes variance).</div>',
                 unsafe_allow_html=True,
             )
         else:
             sign = "+" if diff_millimes > 0 else "-"
             st.markdown(
-                f'<div class="reconcile-diff">⚠️ TELLER VARIANCE DETECTED — Declared: {format_tnd(declared_millimes)} TND | '
-                f'Detected: {total_tnd_str} TND | Difference: {sign}{format_tnd(abs(diff_millimes))} TND ({sign}{abs(diff_millimes)} millimes). Please inspect flagged coins.</div>',
+                f'<div class="reconcile-diff">⚠️ CASH-DESK VARIANCE — Client slip: {format_tnd(declared_millimes)} TND | '
+                f'Counted: {total_tnd_str} TND | Variance: {sign}{format_tnd(abs(diff_millimes))} TND ({sign}{abs(diff_millimes)} millimes).</div>',
                 unsafe_allow_html=True,
             )
 
     st.write("")
     col_orig, col_pred = st.columns(2)
     with col_orig:
-        st.subheader("Original Counter Photo")
+        st.subheader("Original Tray Photo")
         st.image(rgb, use_container_width=True)
     with col_pred:
-        st.subheader("Annotated Verification View")
+        st.subheader("AI Detection & Denomination Overlay")
         st.image(annotated_rgb, use_container_width=True)
 
-    # --- Cash Drawer 9-Denomination Strip ---
-    st.subheader("Cash Drawer Strip (All 9 Tunisian Denominations)")
-    ordered_denoms = list(reversed(list(COIN_VALUES.keys())))  # 5 DT down to 10m
+    # --- Metallic 9-Coin Cash Drawer ---
+    st.subheader("🪙 Cash Drawer Strip (Tunisian Coin Sorter)")
     tile_cols = st.columns(len(ordered_denoms))
     for col_widget, denom in zip(tile_cols, ordered_denoms):
         qty = result["counts"][denom]
         sub_m = result["subtotals_millimes"][denom]
-        css_cls = "drawer-tile-active" if qty > 0 else "drawer-tile"
+        css_cls = "drawer-card-active" if qty > 0 else "drawer-card"
         with col_widget:
             st.markdown(
                 f'<div class="{css_cls}">'
-                f'<div class="drawer-denom">{SHORT_LABELS[denom]}</div>'
-                f'<div class="drawer-qty">{qty}</div>'
-                f'<div class="drawer-sub">{sub_m} mil.</div>'
+                f'{coin_disc_html(denom)}'
+                f'<div class="drawer-qty">× {qty}</div>'
+                f'<div class="drawer-sub">{format_tnd(sub_m)} TND</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
 
     st.write("")
     tab_slip, tab_audit, tab_compare = st.tabs([
-        "🧾 Cash-Desk Deposit Slip",
+        "💵 Cash-Desk Deposit Slip & Value Split",
         "🔍 Per-Coin Audit (#ID)",
         "⚖️ Approach A vs B Live Comparison",
     ])
@@ -509,35 +631,44 @@ else:
         rows = [
             {
                 "Denomination": DISPLAY_NAMES[denom],
-                "Unit Value (millimes)": COIN_VALUES[denom],
+                "Unit (mil.)": COIN_VALUES[denom],
                 "Count": result["counts"][denom],
-                "Subtotal (millimes)": result["subtotals_millimes"][denom],
+                "Subtotal (mil.)": result["subtotals_millimes"][denom],
                 "Subtotal (TND)": format_tnd(result["subtotals_millimes"][denom]),
             }
             for denom in ordered_denoms
             if result["counts"][denom] > 0
         ]
         if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            c_tbl, c_chart = st.columns([1.6, 1.0])
+            with c_tbl:
+                df_slip = pd.DataFrame(rows)
+                st.dataframe(df_slip, use_container_width=True, hide_index=True)
+                csv_bytes = build_receipt_csv(result, engine, file.name)
+                st.download_button(
+                    label="⬇️ Download Bank Audit Receipt (CSV)",
+                    data=csv_bytes,
+                    file_name=f"tnd_audit_{Path(file.name).stem}.csv",
+                    mime="text/csv",
+                )
+            with c_chart:
+                st.caption("Money Share by Denomination (TND)")
+                chart_df = pd.DataFrame({
+                    "Denomination": [COIN_VISUALS[d]["unit"] for d in ordered_denoms if result["counts"][d] > 0],
+                    "Value (TND)": [result["subtotals_millimes"][d] / 1000.0 for d in ordered_denoms if result["counts"][d] > 0],
+                }).set_index("Denomination")
+                st.bar_chart(chart_df, color="#d4a024")
         else:
             st.warning("No coins detected at this confidence threshold.")
-
-        csv_bytes = build_receipt_csv(result, engine, file.name)
-        st.download_button(
-            label="⬇️ Download Audit Slip (CSV)",
-            data=csv_bytes,
-            file_name=f"tnd_audit_{Path(file.name).stem}.csv",
-            mime="text/csv",
-        )
 
     with tab_audit:
         if detections:
             audit_rows = [
                 {
                     "Box #": idx,
-                    "Predicted Class": DISPLAY_NAMES.get(d["label"], d["label"]),
+                    "Predicted Coin": DISPLAY_NAMES.get(d["label"], d["label"]),
                     "Confidence": f"{d['confidence']:.1%}" if use_yolo else f"circ {d.get('circularity', 0):.2f}",
-                    "Teller Status": (
+                    "Teller Check": (
                         "Verify (<25%)" if (use_yolo and d["confidence"] < LOW_CONF_REVIEW_THRESHOLD)
                         else ("OK" if use_yolo else "Rule-based")
                     ),
